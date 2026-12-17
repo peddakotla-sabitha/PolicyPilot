@@ -9,6 +9,7 @@ from alembic import context
 from database import DATABASE_URL, Base
 import models.conversations
 import models.messages
+import models.user_memory
 import models.users
 
 config = context.config

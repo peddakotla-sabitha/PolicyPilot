@@ -23,3 +23,8 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+    memories: Mapped[list["UserMemory"]] = relationship(
+        "UserMemory",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )

@@ -1,3 +1,5 @@
+import logging
+logging.basicConfig(level=logging.INFO)
 from fastapi import FastAPI
 
 import models.conversations

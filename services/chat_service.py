@@ -1,3 +1,5 @@
+from venv import logger
+
 from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,6 +8,7 @@ from models.conversations import Conversation
 from models.messages import Message
 from models.users import User
 from services import llm_service, memory_service
+from tasks import extract_memories_task   # at the top of the file
 
 
 async def get_history(db: AsyncSession, conversation_id: str) -> list[dict]:
@@ -71,9 +74,9 @@ async def handle_question(
     # Step 6: save the reply
     await save_message(db, conversation_id, "assistant", answer)
 
-    background_tasks.add_task(
-        memory_service.extract_and_save_memories, user.id, text
-    )
-
+    try:
+        extract_memories_task.delay(user.id, text)
+    except Exception:
+        logger.exception("Could not queue memory task")  # never fail the chat because of this
     # Step 7: return the id so the client can continue the chat
     return {"conversation_id": conversation_id, "answer": answer}
